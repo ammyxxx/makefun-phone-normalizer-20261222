@@ -140,27 +140,29 @@ function tail(i) {
   return p;
 }
 
+// Byte classes for the scan: 1 digit, 2 noise (space, tab, hyphen, dot,
+// slash, brackets), 3 LF, 4 '+', 5 letter or '#' (extension tail starts),
+// 6 CR, 0 anything else (INVALID). One table lookup per byte instead of a
+// chain of comparisons.
+const CLS = new Uint8Array(256);
+for (let c = 48; c <= 57; c++) CLS[c] = 1;
+for (const c of [32, 9, 45, 46, 47, 40, 41]) CLS[c] = 2;
+CLS[10] = 3; CLS[43] = 4; CLS[13] = 6; CLS[35] = 5;
+for (let c = 65; c <= 90; c++) CLS[c] = 5;
+for (let c = 97; c <= 122; c++) CLS[c] = 5;
+
 let lineStart = 0;
 for (let i = 0; i < len; i++) {
   const c = buf[i];
-  if (c >= 48 && c <= 57) {
-    if (count < 72) digits[count++] = c;
-    else bad = 1;
-  } else if (c === 10) {
-    finish();
-    lineStart = i + 1;
-  } else if (c === 32 || c === 9 || c === 45 || c === 46 || c === 47 || c === 40 || c === 41) {
-    // noise: space, tab, hyphen, dot, slash, brackets
-  } else if (c === 43) { // '+': only one, and no digit before it
-    if (plus || count > 0) bad = 1;
-    plus = 1;
-  } else if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 35) {
-    i = tail(i);
-    finish();
-    lineStart = i + 1;
-  } else if (c === 13) { // CR: only as part of a CR LF line end
-    if (i + 1 < len && buf[i + 1] !== 10) bad = 1;
-  } else bad = 1;
+  const k = CLS[c];
+  if (k === 1) digits[count++] = c; // overlong runs overflow harmlessly:
+  // the typed array drops stores past its end and finish() rejects by count
+  else if (k === 2) { /* noise */ }
+  else if (k === 3) { finish(); lineStart = i + 1; }
+  else if (k === 4) { if (plus || count > 0) bad = 1; plus = 1; }
+  else if (k === 5) { i = tail(i); finish(); lineStart = i + 1; }
+  else if (k === 6) { if (i + 1 < len && buf[i + 1] !== 10) bad = 1; }
+  else bad = 1;
 }
 if (lineStart < len) finish(); // last line without its LF
 
