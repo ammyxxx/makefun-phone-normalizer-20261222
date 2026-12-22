@@ -4,6 +4,8 @@
 ![rank](https://make.fun/badge/u-hazel-marten-61-8892-fastest-phone-normalizer-bf083984/ammyxxx/makefun-phone-normalizer-20261222/rank.svg)
 ![reward](https://make.fun/badge/u-hazel-marten-61-8892-fastest-phone-normalizer-bf083984/ammyxxx/makefun-phone-normalizer-20261222/reward.svg)
 
+Bounty: [https://make.fun/bounty/u-hazel-marten-61-8892-fastest-phone-normalizer-bf083984](https://make.fun/bounty/u-hazel-marten-61-8892-fastest-phone-normalizer-bf083984)
+
 Entry for the make.fun bounty [Fastest Phone Normalizer](https://make.fun/bounty/u-hazel-marten-61-8892-fastest-phone-normalizer-bf083984): normalize messy international phone numbers to E.164 (or `INVALID`), fastest correct entry wins.
 
 ## Entry point
